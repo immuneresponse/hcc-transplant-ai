@@ -652,7 +652,7 @@ def main():
             "cohortB_n": int(len(Bh)),
             "cohortB_malig_n": int(len(Bh_mal)),
             "cohortB_explant_n": int((Bh["explant_matched"] == 1).sum()),
-            "authors": "Kim S, Park S, Eom TP, Song J, Ku H, Jo C, Lee S, Kim M, Kim HW, Choi A, Kim H, Ku S, Lee D, Park J, Moon HH",
+            "authors": "Song J, Ku H, Choi A, Moon HH",
         },
         "waitlist": {
             "edges_years": [round(float(v), 2) for v in edges_A],

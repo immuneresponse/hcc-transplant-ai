@@ -2,7 +2,7 @@
 
 **Live Platform:** https://immuneresponse.github.io/hcc-transplant-ai/  
 **Registry Training Cohort:** Harmonized UNOS/OPTN STAR Release (March 31, 2026; October 8, 2015 – December 31, 2025, follow-up through March 31, 2026; Waitlist **Cohort A** `n = 24,749` HCC candidates; Recipient **Cohort B** `n = 22,045` evaluable recipients, `n = 20,367` malignancy/recurrence surveillance, `n = 12,333` explant-linked pathology).  
-**Consortium:** Kim S, Park S, Eom TP, Song J, Ku H, Jo C, Lee S, Kim M, Kim HW, Choi A, Kim H, Ku S, Lee D, Park J, Moon HH *(synthesizing ASCO 2026 e23242, e23208, e23251 & AACR 2026 913, 2361)*.
+**Authors:** Song J, Ku H, Choi A, Moon HH *(synthesizing ASCO 2026 e23242, e23208, e23251 & AACR 2026 913, 2361)*.
 
 ---
 
