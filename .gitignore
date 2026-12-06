@@ -1,0 +1,14 @@
+*.parquet
+*.csv
+*.db
+*.db-shm
+*.db-wal
+*.pkl
+*.joblib
+*.pt
+__pycache__/
+.DS_Store
+tmp_*
+unos*
+star*
+cohort*.json

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HCC Liver Transplant Precision Medicine &amp; Transfer-Learning Platform (UNOS/OPTN 2015–2026)</title>
+  <meta name="description" content="Dual-arm UNOS/OPTN HCC competing-risks calculator for waitlist access/dropout and post-transplant recurrence/survival with zero-PHI in-browser EMR transfer learning.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>HCC Transplant Precision Medicine &amp; Continual Adaptation Suite</h1>
+      <p>Harmonized UNOS/OPTN STAR Registry (Mar 31, 2026; Waitlist n = 24,749 | Recipients n = 22,045) &middot; Pre-LT Competing Risks, Post-LT Oncology &amp; Zero-PHI EMR Transfer Learning</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge" id="modelStatusBadge">Active Model: UNOS National Baseline</span>
+      <span class="badge">Zero-PHI Client-Side Execution</span>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="waitlist">1. Waitlist Access &amp; Dropout (Cohort A)</button>
+    <button class="tab-btn" data-tab="postlt">2. Post-LT Oncology &amp; Donor Counterfactual (Cohort B)</button>
+    <button class="tab-btn" data-tab="transfer">3. EMR Transfer Learning &amp; Local Adaptation Lab</button>
+    <button class="tab-btn" data-tab="validation">4. National Validation &amp; Policy Evidence</button>
+  </nav>
+</div>
+
+<main>
+  <!-- ========================================================= TAB 1: WAITLIST -->
+  <section id="tab-waitlist" class="tab-panel active">
+    <div class="grid-calc">
+      <div class="card">
+        <h2>
+          <span>Candidate at Listing</span>
+          <button class="btn alt" type="button" id="wResetBtn" style="padding:4px 9px;font-size:12px;">Reset Defaults</button>
+        </h2>
+
+        <div class="row3">
+          <div><label for="wAge">Age (y)</label><input id="wAge" type="number" min="18" max="85" value="63"></div>
+          <div><label for="wSex">Sex</label><select id="wSex"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+          <div><label for="wHgt">Height (cm)</label><input id="wHgt" type="number" min="130" max="210" step="0.5" value="172.7"></div>
+        </div>
+        <div class="row3">
+          <div><label for="wBmi">BMI (kg/m&sup2;)</label><input id="wBmi" type="number" min="15" max="55" step="0.1" value="28.9"></div>
+          <div><label for="wAbo">ABO Blood</label><select id="wAbo"><option value="O">O</option><option value="A">A</option><option value="B">B</option><option value="AB">AB</option></select></div>
+          <div><label for="wDiab">Diabetes</label><select id="wDiab"><option value="0">No</option><option value="1">Yes</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label for="wFunc">Functional Status</label><select id="wFunc"><option value="Normal/minimal limitation">Normal / minimal limitation</option><option value="Impaired">Impaired (assistance/hospitalized)</option></select></div>
+          <div><label for="wPrior">Prior LT / Initial Inactive</label><select id="wPrior"><option value="0_0">Primary active</option><option value="0_1">Primary inactive</option><option value="1_0">Prior LT</option></select></div>
+        </div>
+
+        <div class="sec-label">Laboratory MELD 3&middot;0 Inputs</div>
+        <div class="row3">
+          <div><label for="wBili">Bilirubin</label><input id="wBili" type="number" min="0.1" max="50" step="0.1" value="1.4"></div>
+          <div><label for="wInr">INR</label><input id="wInr" type="number" min="0.8" max="8" step="0.1" value="1.2"></div>
+          <div><label for="wCreat">Creatinine</label><input id="wCreat" type="number" min="0.2" max="12" step="0.1" value="0.9"></div>
+        </div>
+        <div class="row3">
+          <div><label for="wNa">Sodium</label><input id="wNa" type="number" min="115" max="155" step="1" value="137"></div>
+          <div><label for="wAlb">Albumin</label><input id="wAlb" type="number" min="1.0" max="5.5" step="0.1" value="3.3"></div>
+          <div><label for="wDial">Dialysis &ge;2x/wk</label><select id="wDial"><option value="0">No</option><option value="1">Yes</option></select></div>
+        </div>
+        <div class="note" id="wMeldComputedNote" style="margin-top:6px;"></div>
+
+        <div class="sec-label">HCC Tumor &amp; Exception Status</div>
+        <div class="row3">
+          <div><label for="wAfp">AFP (ng/mL)</label><input id="wAfp" type="number" min="0" max="50000" step="1" value="6"></div>
+          <div><label for="wTumCm">Max Tumor (cm)</label><input id="wTumCm" type="number" min="0" max="15" step="0.1" value="2.0"></div>
+          <div><label for="wTumN">Lesion Count</label><input id="wTumN" type="number" min="0" max="10" step="1" value="1"></div>
+        </div>
+        <div class="row2">
+          <div><label for="wMilan">Milan Criteria</label><select id="wMilan"><option value="1">Within Milan</option><option value="0">Beyond Milan</option></select></div>
+          <div><label for="wExc">HCC Exception Filed</label><select id="wExc"><option value="1">Yes (Exception applied)</option><option value="0">No exception</option></select></div>
+        </div>
+
+        <div class="sec-label">Allocation Policy &amp; Socioeconomic Context</div>
+        <div class="row2">
+          <div><label for="wEra">Policy Era</label><select id="wEra"><option value="MELD3.0" selected>MELD 3·0 (2023–2026)</option><option value="AC">Acuity Circles (2020–2023)</option><option value="MMaT-3">MMaT-3 / NLRB (2019–2020)</option><option value="Baseline">Baseline DSA (2015–2019)</option></select></div>
+          <div><label for="wReg">OPTN Region</label><select id="wReg"><option value="1">Region 1 (New England)</option><option value="2">Region 2 (Mid-Atlantic)</option><option value="3">Region 3 (Southeast)</option><option value="4" selected>Region 4 (TX/OK)</option><option value="5">Region 5 (CA/West)</option><option value="6">Region 6 (Pacific NW)</option><option value="7">Region 7 (Midwest)</option><option value="8">Region 8 (Central)</option><option value="9">Region 9 (NY)</option><option value="10">Region 10 (OH/MI/IN)</option><option value="11">Region 11 (Upper South)</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label for="wEth">Race / Ethnicity</label><select id="wEth"><option value="White">White</option><option value="Hispanic">Hispanic</option><option value="Black">Black</option><option value="Asian">Asian</option><option value="Other">Other</option></select></div>
+          <div><label for="wPay">Primary Payer</label><select id="wPay"><option value="Private">Private</option><option value="Medicaid">Medicaid</option><option value="Medicare">Medicare</option><option value="Other public">Other public</option></select></div>
+        </div>
+        <div class="row3">
+          <div><label for="wEmp">Employment</label><select id="wEmp"><option value="Employed">Employed</option><option value="Not employed">Not employed</option></select></div>
+          <div><label for="wEdu">Education</label><select id="wEdu"><option value="College or higher">College+</option><option value="High school or less">&le;High school</option></select></div>
+          <div><label for="wCit">Citizenship</label><select id="wCit"><option value="US citizen">US citizen</option><option value="Non-US citizen">Non-US citizen</option></select></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="wClinOnly"> Use neutral reference demographics (clinical factors only)</label>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>Waitlist Competing-Risks Prediction (Cohort A)</span>
+            <span id="wTierPill" class="tier-pill tier-int">Intermediate Dropout Risk</span>
+          </h2>
+          <div class="row2" style="margin-bottom:8px;align-items:center;">
+            <label class="check-row" style="margin:0;"><input type="checkbox" id="wUseAdapted" disabled> Use Adapted Local EMR Model <span id="wAdaptedTag" class="note">(not yet trained)</span></label>
+            <div style="text-align:right;font-size:12px;color:var(--muted);">Horizons: 6m, 12m, 18m from listing</div>
+          </div>
+
+          <div class="grid-4" id="wKpiGrid"></div>
+
+          <h3>12-Month Outcome Breakdown</h3>
+          <div class="bar-stack" id="wBar12"></div>
+          <div class="legend-row">
+            <span><span class="sw" style="background:var(--blue)"></span>Deceased-Donor LT (DDLT)</span>
+            <span><span class="sw" style="background:var(--red)"></span>Death / Deterioration</span>
+            <span><span class="sw" style="background:var(--green)"></span>LDLT / Other Removal</span>
+            <span><span class="sw" style="background:#CBD5E1"></span>Still Waiting</span>
+          </div>
+
+          <div class="banner info" id="wEquityInsight" style="margin-top:10px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Competing Cumulative Incidence (0–18 mo)</h2>
+            <svg id="wSvgCurve" viewBox="0 0 540 270" width="100%"></svg>
+          </div>
+          <div class="card">
+            <h2>12-Month Dropout Drivers (Feature Attribution)</h2>
+            <div id="wWaterfall"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= TAB 2: POST-LT -->
+  <section id="tab-postlt" class="tab-panel">
+    <div class="grid-calc">
+      <div class="card">
+        <h2>
+          <span>Recipient, Donor &amp; Explant Inputs</span>
+          <button class="btn alt" type="button" id="bResetBtn" style="padding:4px 9px;font-size:12px;">Reset Defaults</button>
+        </h2>
+        <div class="row3">
+          <div><label for="bAge">Age (y)</label><input id="bAge" type="number" min="18" max="85" value="63"></div>
+          <div><label for="bSex">Sex</label><select id="bSex"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+          <div><label for="bHgt">Height (cm)</label><input id="bHgt" type="number" min="130" max="210" step="0.5" value="172.7"></div>
+        </div>
+        <div class="row3">
+          <div><label for="bBmi">BMI</label><input id="bBmi" type="number" min="15" max="55" step="0.1" value="28.9"></div>
+          <div><label for="bMeldTx">Lab MELD at LT</label><input id="bMeldTx" type="number" min="6" max="40" value="14"></div>
+          <div><label for="bWaitD">Wait Time (d)</label><input id="bWaitD" type="number" min="0" max="3000" value="218"></div>
+        </div>
+        <div class="row3">
+          <div><label for="bAfp">Pre-LT AFP</label><input id="bAfp" type="number" min="0" max="50000" value="6"></div>
+          <div><label for="bDiab">Diabetes</label><select id="bDiab"><option value="0">No</option><option value="1">Yes</option></select></div>
+          <div><label for="bFunc">Functional Status</label><select id="bFunc"><option value="Normal/minimal limitation">Normal</option><option value="Impaired">Impaired</option></select></div>
+        </div>
+
+        <div class="sec-label">Donor Offer &amp; Procurement Factors</div>
+        <div class="row3">
+          <div><label for="bDonType">Donor Type</label><select id="bDonType"><option value="DBD">DBD</option><option value="DCD">DCD</option><option value="Living">Living Donor</option></select></div>
+          <div><label for="bDonAge">Donor Age (y)</label><input id="bDonAge" type="number" min="12" max="90" value="46"></div>
+          <div><label for="bCit">Cold Ischemia (h)</label><input id="bCit" type="number" min="0.5" max="28" step="0.1" value="6.0"></div>
+        </div>
+        <div class="row2">
+          <div><label for="bDist">Distance (nm)</label><input id="bDist" type="number" min="0" max="2500" value="85"></div>
+          <div><label for="bShare">Sharing Scope</label><select id="bShare"><option value="Local">Local</option><option value="Regional">Regional</option><option value="National">National</option></select></div>
+        </div>
+
+        <div class="sec-label">Explant Pathology Mode (RETREAT Oncology)</div>
+        <label class="check-row"><input type="checkbox" id="bExplOn" checked> Include explant pathology (uncheck for pre-LT organ offer mode)</label>
+        <div id="bExplantBox">
+          <div class="row3">
+            <div><label for="bExCm">Max Viable (cm)</label><input id="bExCm" type="number" min="0" max="20" step="0.1" value="2.0"></div>
+            <div><label for="bExN">Tumor Count</label><input id="bExN" type="number" min="0" max="15" value="1"></div>
+            <div><label for="bExMilan">Beyond Milan</label><select id="bExMilan"><option value="0">No (Within)</option><option value="1">Yes (Beyond)</option></select></div>
+          </div>
+          <div class="row2">
+            <div><label for="bVasc">Vascular Invasion</label><select id="bVasc"><option value="None">None</option><option value="Microvascular">Microvascular</option><option value="Macrovascular">Macrovascular</option></select></div>
+            <div><label for="bDiff">Differentiation / Response</label><select id="bDiff"><option value="Moderate">Moderate</option><option value="Well">Well differentiated</option><option value="Poor">Poorly differentiated</option><option value="Complete Tumor Necrosis">Complete necrosis</option></select></div>
+          </div>
+        </div>
+
+        <div class="sec-label">Era, Region &amp; Sociodemographics</div>
+        <div class="row2">
+          <div><label for="bEra">Transplant Era</label><select id="bEra"><option value="MELD3.0" selected>MELD 3·0 (2023–2026)</option><option value="AC">Acuity Circles (2020–2023)</option><option value="MMaT-3">MMaT-3 (2019–2020)</option><option value="Baseline">Baseline (2015–2019)</option></select></div>
+          <div><label for="bReg">OPTN Region</label><select id="bReg"><option value="1">Region 1</option><option value="2">Region 2</option><option value="3">Region 3</option><option value="4" selected>Region 4 (TX/OK)</option><option value="5">Region 5</option><option value="6">Region 6</option><option value="7">Region 7</option><option value="8">Region 8</option><option value="9">Region 9</option><option value="10">Region 10</option><option value="11">Region 11</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label for="bEth">Race / Ethnicity</label><select id="bEth"><option value="White">White</option><option value="Hispanic">Hispanic</option><option value="Black">Black</option><option value="Asian">Asian</option><option value="Other">Other</option></select></div>
+          <div><label for="bPay">Primary Payer</label><select id="bPay"><option value="Private">Private</option><option value="Medicaid">Medicaid</option><option value="Medicare">Medicare</option><option value="Other public">Other public</option></select></div>
+        </div>
+        <div class="row3">
+          <div><label for="bEmp">Employment</label><select id="bEmp"><option value="Employed">Employed</option><option value="Not employed">Not employed</option></select></div>
+          <div><label for="bEdu">Education</label><select id="bEdu"><option value="College or higher">College+</option><option value="High school or less">&le;High school</option></select></div>
+          <div><label for="bCitC">Citizenship</label><select id="bCitC"><option value="US citizen">US citizen</option><option value="Non-US citizen">Non-US citizen</option></select></div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="bClinOnly"> Use neutral reference demographics</label>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>5-Year Post-Transplant Survival &amp; HCC Recurrence Precision Profile</span>
+            <span id="bRecTierPill" class="tier-pill tier-low">Low Recurrence Risk</span>
+          </h2>
+          <div class="row2" style="margin-bottom:8px;align-items:center;">
+            <label class="check-row" style="margin:0;"><input type="checkbox" id="bUseAdapted" disabled> Use Adapted Local EMR Model <span id="bAdaptedTag" class="note">(not yet trained)</span></label>
+            <div style="text-align:right;font-size:12px;color:var(--muted);">Cohort B (n = 22,045) &amp; Malignancy Surveillance (n = 20,367)</div>
+          </div>
+
+          <div class="grid-4" id="bKpiGrid"></div>
+
+          <h3>DCD vs DBD Donor Counterfactual Simulator (Same Recipient &amp; Tumor Biology)</h3>
+          <table class="data-tbl" id="bCounterTbl"></table>
+
+          <div class="banner info" id="bSurvGuidance" style="margin-top:10px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>1–5 Year Competing Outcomes Curve</h2>
+            <svg id="bSvgCurve" viewBox="0 0 540 270" width="100%"></svg>
+          </div>
+          <div class="card">
+            <h2>5-Year HCC Recurrence Drivers (Waterfall)</h2>
+            <div id="bWaterfall"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= TAB 3: EMR TRANSFER LEARNING -->
+  <section id="tab-transfer" class="tab-panel">
+    <div class="banner privacy">
+      <strong>Zero-PHI Client-Side Transfer Learning Architecture:</strong> Patient CSV rows, manual EMR entries, and fine-tuned weights are processed strictly inside your browser's RAM &amp; local storage. Nothing leaves your institution. Weights-only checkpoints (<span class="mono">.json</span>) can be exported safely without patient data.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Step 1 · Load Local EMR Cohort / Follow-Up Data</h2>
+        <div class="row2">
+          <div>
+            <label for="tlArm">Target Clinical Model to Adapt</label>
+            <select id="tlArm">
+              <option value="post_recur">Post-LT HCC Recurrence (Cohort B, 5-year competing)</option>
+              <option value="post_os">Post-LT Overall &amp; Malignancy Mortality (Cohort B, 5-year)</option>
+              <option value="waitlist">Waitlist Access &amp; Dropout (Cohort A, 18-month competing)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tlFile">Upload Local EMR CSV / TSV</label>
+            <input id="tlFile" type="file" accept=".csv,.tsv,.txt">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" type="button" id="tlDemoBtn">Load Synthetic Hospital Cohort (n=240)</button>
+          <button class="btn alt" type="button" id="tlDownloadTpl">Download EMR CSV Template</button>
+          <button class="btn alt" type="button" id="tlClearBtn">Clear EMR Rows</button>
+        </div>
+
+        <h3 style="margin-top:16px;">Or Add Single Patient Directly from EMR Chart</h3>
+        <div class="row3">
+          <div><label for="emAge">Age</label><input id="emAge" type="number" value="65"></div>
+          <div><label for="emMeld">MELD</label><input id="emMeld" type="number" value="15"></div>
+          <div><label for="emAfp">AFP</label><input id="emAfp" type="number" value="48"></div>
+        </div>
+        <div class="row3">
+          <div><label for="emDcd">Donor / Sex</label><select id="emDcd"><option value="0">DBD Donor</option><option value="1">DCD Donor</option></select></div>
+          <div><label for="emVasc">Explant Vasc Inv</label><select id="emVasc"><option value="None">None</option><option value="Microvascular">Microvascular</option><option value="Macrovascular">Macrovascular</option></select></div>
+          <div><label for="emBeyond">Beyond Milan</label><select id="emBeyond"><option value="0">Within</option><option value="1">Beyond</option></select></div>
+        </div>
+        <div class="row3">
+          <div><label for="emMonths">Follow-Up (months)</label><input id="emMonths" type="number" min="0.1" max="120" step="0.5" value="24"></div>
+          <div><label for="emEvent" id="emEventLbl">Observed Outcome</label><select id="emEvent"><option value="0">0 · Censored / Event-Free</option><option value="1">1 · Primary Event (Recurrence/DDLT/MaligDeath)</option><option value="2">2 · Competing Event (WaitlistDeath/OtherDeath)</option></select></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn alt" type="button" id="tlAddOneBtn" style="width:100%;">+ Append Patient</button></div>
+        </div>
+        <div class="note" id="tlCohortSummary" style="margin-top:10px;font-weight:600;">No EMR cohort loaded yet. Load your CSV, append EMR rows, or click "Load Synthetic Hospital Cohort".</div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2 · Configure &amp; Run Transfer Learning</h2>
+        <div class="row2">
+          <div>
+            <label for="tlMethod">Adaptation Hierarchy (Steyerberg / TRIPOD+AI)</label>
+            <select id="tlMethod">
+              <option value="prior_ridge_tl" selected>Level 3 · Prior-Anchored L2 Ridge Head Fine-Tuning (DeepLogHaz-TL)</option>
+              <option value="recalibrate_slope">Level 2 · Calibration Intercept + Slope Recalibration</option>
+              <option value="recalibrate_intercept">Level 1 · Recalibration-in-the-Large (Baseline Hazard Only)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tlLambda">UNOS Prior Anchor Strength (&lambda; pseudo-observations: <span id="tlLamVal">15</span>)</label>
+            <input id="tlLambda" type="range" min="1" max="80" value="15" style="width:100%;margin-top:8px;">
+            <div class="note">Low &lambda; adapts strongly to large local cohorts; high &lambda; protects small centers (&lt;50 events) against overfitting.</div>
+          </div>
+        </div>
+
+        <div class="banner info" style="margin-top:12px;">
+          <strong>How In-Browser Fine-Tuning Works:</strong> Patients are passed through the frozen PyTorch-MPS deep clinical representation backbone <span class="mono">z(x) = [x, h(x)]</span>, expanded across right-censored discrete intervals, and updated via damped Fisher-preconditioned Newton-IRLS optimizing the censored multinomial log-likelihood plus Bayesian prior penalty <span class="mono">(&lambda;/2)&Vert;w - w_UNOS&Vert;&sup2;</span>. Models are audited internally with <strong>5-fold cross-validation</strong> before deployment.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn green" type="button" id="tlRunBtn">Run 5-Fold CV Transfer Learning &amp; Validate</button>
+          <button class="btn alt" type="button" id="tlActivateBtn" disabled>Activate Adapted Model Live</button>
+          <button class="btn alt" type="button" id="tlExportWeightsBtn" disabled>Export Adapted Weights JSON</button>
+          <label class="btn alt" style="margin:0;cursor:pointer;">Import Weights JSON<input id="tlImportWeightsFile" type="file" accept=".json" style="display:none;"></label>
+          <button class="btn red" type="button" id="tlResetWeightsBtn">Revert to National UNOS</button>
+        </div>
+
+        <div id="tlResultsArea" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="tlDiagRow" style="margin-top:16px;display:none;">
+      <div class="card">
+        <h2>Calibration Curve (Observed vs Predicted)</h2>
+        <svg id="tlSvgCal" viewBox="0 0 360 260" width="100%"></svg>
+      </div>
+      <div class="card">
+        <h2>Decision Curve Analysis (Net Benefit)</h2>
+        <svg id="tlSvgDca" viewBox="0 0 360 260" width="100%"></svg>
+      </div>
+      <div class="card">
+        <h2>Top Coefficient Drift (&Delta;w vs UNOS Prior)</h2>
+        <div id="tlDriftTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= TAB 4: VALIDATION -->
+  <section id="tab-validation" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>National Model Benchmarks (M4 Max MPS vs LightGBM / XGBoost)</h2>
+        <div id="valBenchTbl"></div>
+      </div>
+      <div class="card">
+        <h2>Empirical Risk-Tier Stratification (5-Fold OOF Survival / CIF)</h2>
+        <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+          <button class="btn alt val-km-btn" data-arm="waitlist_det">Waitlist Dropout (18m)</button>
+          <button class="btn alt val-km-btn" data-arm="post_os">Post-LT OS (5y)</button>
+          <button class="btn alt val-km-btn" data-arm="post_recur">Post-LT Recurrence (5y)</button>
+        </div>
+        <svg id="valSvgKm" viewBox="0 0 540 270" width="100%"></svg>
+        <div class="note" id="valKmNote"></div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="card">
+        <h2>Exact TreeSHAP Feature Importance</h2>
+        <div id="valShapBox"></div>
+      </div>
+      <div class="card">
+        <h2>Out-of-Fold Calibration Plot</h2>
+        <svg id="valSvgCal" viewBox="0 0 360 260" width="100%"></svg>
+      </div>
+      <div class="card">
+        <h2>Clinical Net Benefit (Decision Curve)</h2>
+        <svg id="valSvgDca" viewBox="0 0 360 260" width="100%"></svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="banner warn" style="margin-bottom:10px;">
+    <strong>Research &amp; Precision Decision-Support Disclaimer:</strong> Models trained and temporally validated on de-identified UNOS/OPTN STAR registry records through March 31, 2026 (<span class="mono">Cohort A n = 24,749 HCC; Cohort B n = 22,045 evaluable</span>). Intended for clinical research benchmarking, waitlist equity auditing, and IRB-approved institutional recalibration; not a substitute for multidisciplinary transplant selection committee judgment.
+  </div>
+  <p><strong>Consortium Citation:</strong> Kim S, Park S, Eom TP, Song J, Ku H, Jo C, Lee S, Kim M, Kim HW, Choi A, Kim H, Ku S, Lee D, Park J, Moon HH. Sequential Liver Allocation Reforms and Multidimensional Equity Across the Hepatocellular Carcinoma Transplant Continuum (2015–2026). Synthesizes ASCO 2026 (<span class="mono">e23242, e23208, e23251</span>) and AACR 2026 (<span class="mono">913, 2361</span>). &middot; <a href="../prostate-risk-calculator/">Prostate Calculator</a> &middot; <a href="../seer-neuroblastoma-risk/">Neuroblastoma SHAP</a></p>
+</footer>
+
+<script src="data/hcc_model_bundle.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
